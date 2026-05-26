@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Molebi — Events & Updates Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green-dark:#0F4C3F;--green-mid:#1A6B5A;--green-light:#2D9970;
+  --green-pale:#E8F5F0;--green-subtle:#F0FAF6;
+  --gold:#D4A843;--gold-light:#FFF8E8;
+  --slate:#334155;--muted:#64748B;--border:#E2EAE8;
+  --white:#FFFFFF;--off:#F7FAFA;
+  --burial:#1E293B;--burial-bg:#F1F5F9;
+  --wedding:#B8860B;--wedding-bg:#FFF8E8;
+  --naming:#1D6FA4;--naming-bg:#EFF6FF;
+  --birthday:#C2410C;--birthday-bg:#FFF7ED;
+  --religious:#6D28D9;--religious-bg:#F5F3FF;
+  --graduation:#0F4C3F;--graduation-bg:#E8F5F0;
+}
+body{font-family:Arial,sans-serif;background:#E8EDF0;min-height:100vh;padding:32px 16px}
+
+.page-header{text-align:center;margin-bottom:28px}
+.page-header h1{font-size:22px;font-weight:500;color:#1E293B;margin-bottom:4px}
+.page-header p{font-size:13px;color:#64748B}
+.page-header .badge{display:inline-block;background:#0F4C3F;color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;margin-top:6px;letter-spacing:.04em}
+
+.device-frame{max-width:480px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.18);overflow:hidden;min-height:600px;display:flex;flex-direction:column}
+
+.screen{display:none;flex-direction:column;flex:1}
+.screen.active{display:flex}
+
+.topbar{background:var(--green-dark);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.topbar-back{background:transparent;border:none;color:rgba(255,255,255,.75);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 8px;border-radius:6px}
+.topbar-back:hover{background:rgba(255,255,255,.1)}
+.topbar-title{color:#fff;font-size:15px;font-weight:500;flex:1}
+.topbar-action{background:var(--gold);border:none;color:var(--green-dark);font-size:12px;font-weight:500;padding:6px 14px;border-radius:6px;cursor:pointer}
+.topbar-action:hover{opacity:.9}
+
+.tab-bar{display:flex;border-bottom:.5px solid var(--border);background:var(--white);flex-shrink:0}
+.tab{flex:1;padding:12px 8px;text-align:center;font-size:12px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.tab.active{color:var(--green-dark);border-bottom-color:var(--green-dark);font-weight:500}
+.tab i{display:block;font-size:18px;margin-bottom:3px}
+
+.scroll-content{padding:20px;overflow-y:auto;flex:1}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:500;color:var(--slate)}
+.view-toggle{display:flex;gap:2px;background:var(--off);border-radius:8px;padding:3px}
+.vt-btn{background:transparent;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.vt-btn.active{background:var(--white);color:var(--green-dark);border:.5px solid var(--border)}
+
+.create-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1.5px dashed var(--green-light);border-radius:10px;background:var(--green-subtle);color:var(--green-mid);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:20px}
+.create-btn:hover{background:var(--green-pale)}
+
+.countdown-card{background:var(--green-dark);border-radius:10px;padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;cursor:pointer}
+.countdown-card:hover{opacity:.95}
+.cc-icon{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;flex-shrink:0}
+.cc-body{flex:1}
+.cc-label{font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.cc-title{font-size:15px;font-weight:500;color:#fff;margin-bottom:2px}
+.cc-date{font-size:12px;color:rgba(255,255,255,.7)}
+.cc-days{text-align:right}
+.cc-num{font-size:28px;font-weight:500;color:var(--gold);line-height:1}
+.cc-unit{font-size:10px;color:rgba(255,255,255,.5)}
+
+.event-card{background:var(--white);border:.5px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.event-card:hover{border-color:var(--green-light)}
+.ec-stripe{height:5px}
+.ec-body{padding:14px 16px}
+.ec-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.ec-type{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.ec-title{font-size:15px;font-weight:500;color:var(--slate)}
+.ec-badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.ec-meta{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.ec-meta span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.ec-footer{display:flex;align-items:center;justify-content:space-between}
+.ec-rsvp-counts{display:flex;gap:8px;flex-wrap:wrap}
+.rsvp-chip{font-size:11px;padding:2px 8px;border-radius:20px}
+.rsvp-going{background:#DCFCE7;color:#15803D}
+.rsvp-maybe{background:#FEF9C3;color:#854D0E}
+.rsvp-quick{font-size:12px;font-weight:500;color:var(--green-mid);border:.5px solid var(--green-light);padding:4px 12px;border-radius:6px;cursor:pointer;background:transparent}
+.rsvp-quick:hover{background:var(--green-pale)}
+
+.past-label{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 12px;padding-top:16px;border-top:.5px solid var(--border)}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:8px}
+.cal-day-name{text-align:center;font-size:11px;color:var(--muted);padding:4px 0;font-weight:500}
+.cal-day{text-align:center;padding:6px 2px;font-size:13px;color:var(--slate);border-radius:6px;position:relative}
+.cal-day.today{background:var(--green-dark);color:#fff;font-weight:500;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;margin:auto}
+.cal-dot{width:5px;height:5px;border-radius:50%;margin:2px auto 0;display:block}
+.cal-month{font-size:14px;font-weight:500;color:var(--slate);margin-bottom:12px;text-align:center}
+
+.step-indicator{display:flex;margin-bottom:24px}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.step-item:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:1.5px;background:var(--border)}
+.step-item.done::after{background:var(--green-mid)}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;z-index:1;border:1.5px solid var(--border);background:var(--white);color:var(--muted)}
+.step-dot.done{background:var(--green-mid);border-color:var(--green-mid);color:#fff}
+.step-dot.active{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.step-name{font-size:10px;color:var(--muted);text-align:center}
+.step-item.active .step-name{color:var(--green-dark);font-weight:500}
+
+.form-label{font-size:13px;font-weight:500;color:var(--slate);margin-bottom:6px;display:block}
+.form-hint{font-size:11px;color:var(--muted);margin-bottom:6px}
+.form-input{width:100%;padding:10px 12px;border:.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--slate);background:var(--white);outline:none;font-family:Arial,sans-serif}
+.form-input:focus{border-color:var(--green-mid)}
+.form-group{margin-bottom:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.type-card{border:1.5px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.type-card:hover{border-color:var(--green-light)}
+.type-card.selected{border-width:2px}
+.type-icon{font-size:24px;margin-bottom:6px}
+.type-name{font-size:12px;font-weight:500;color:var(--slate)}
+
+.invite-option{display:flex;align-items:center;gap:12px;padding:12px;border:.5px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.invite-option.selected{border-color:var(--green-mid);background:var(--green-subtle)}
+.invite-opt-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.invite-opt-body{flex:1}
+.invite-opt-title{font-size:13px;font-weight:500;color:var(--slate)}
+.invite-opt-sub{font-size:12px;color:var(--muted)}
+.invite-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent}
+.invite-option.selected .invite-check{background:var(--green-mid);border-color:var(--green-mid);color:#fff}
+
+.confirm-banner{background:var(--green-dark);border-radius:10px;padding:18px;margin-bottom:20px;text-align:center}
+.confirm-banner h3{color:#fff;font-size:16px;font-weight:500;margin-bottom:4px}
+.confirm-banner p{color:rgba(255,255,255,.7);font-size:12px}
+.confirm-banner .cb-icon{font-size:32px;margin-bottom:8px}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-box{background:var(--off);border-radius:8px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:500}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+.attendee-list{margin-bottom:20px}
+.attendee-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
+.attendee-row:last-child{border-bottom:none}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.attendee-name{font-size:13px;color:var(--slate);flex:1}
+.attendee-status{font-size:11px;padding:2px 8px;border-radius:20px}
+
+.album-section{background:var(--off);border-radius:10px;padding:16px;margin-bottom:20px}
+.album-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.album-title{font-size:14px;font-weight:500;color:var(--slate)}
+.album-sub{font-size:12px;color:var(--muted)}
+.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.album-thumb{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden}
+.album-add{border:1.5px dashed var(--green-light);background:var(--green-subtle);color:var(--green-mid);cursor:pointer;font-size:14px}
+
+.action-btns{display:flex;gap:10px;margin-bottom:20px}
+.btn-primary{flex:1;padding:12px;background:var(--green-dark);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{flex:1;padding:12px;background:transparent;color:var(--green-dark);border:1.5px solid var(--green-dark);border-radius:8px;font-size:14px;font-weight:500;cursor:pointer}
+.btn-secondary:hover{background:var(--green-pale)}
+.btn-outline{padding:10px 16px;background:transparent;color:var(--muted);border:.5px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer;width:100%}
+
+.rsvp-page{max-width:380px;margin:0 auto;text-align:center;padding:20px 0}
+.rsvp-event-icon{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px}
+.rsvp-event-name{font-size:20px;font-weight:500;color:var(--slate);margin-bottom:6px}
+.rsvp-event-meta{font-size:13px;color:var(--muted);margin-bottom:24px}
+.rsvp-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.rsvp-btn{padding:14px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--slate);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.rsvp-btn:hover{border-color:var(--green-mid);background:var(--green-subtle)}
+.rsvp-btn.selected{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.rsvp-name-field{width:100%;padding:10px 12px;border:.5px solid var(--border);border-radius:8px;font-size:14px;margin-bottom:12px;font-family:Arial,sans-serif;color:var(--slate)}
+.rsvp-submit{width:100%;padding:13px;background:var(--green-dark);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:12px}
+.rsvp-branding{font-size:11px;color:var(--muted)}
+.rsvp-success{background:var(--green-pale);border-radius:10px;padding:20px;margin-bottom:20px}
+
+.share-box{background:var(--off);border-radius:8px;padding:14px;margin-bottom:16px}
+.share-link{font-size:12px;color:var(--green-mid);font-family:monospace;word-break:break-all;display:block;margin-bottom:10px}
+.share-btns{display:flex;gap:8px}
+.share-btn{flex:1;padding:8px;border:.5px solid var(--border);border-radius:6px;background:var(--white);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--slate)}
+.share-btn:hover{border-color:var(--green-mid);color:var(--green-mid)}
+
+.nav-bottom{display:flex;border-top:.5px solid var(--border);background:var(--white);flex-shrink:0}
+.nav-btn{flex:1;padding:10px 4px;text-align:center;cursor:pointer;color:var(--muted);font-size:10px;border:none;background:transparent}
+.nav-btn i{display:block;font-size:20px;margin-bottom:2px}
+.nav-btn.active{color:var(--green-dark)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500}
+
+.screen-nav{text-align:center;margin-top:20px;font-size:12px;color:#64748B}
+.screen-nav span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#CBD5E1;margin:0 3px;cursor:pointer;transition:background .2s}
+.screen-nav span.active{background:#0F4C3F}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Molebi — Events & Updates</h1>
+  <p>Interactive prototype · v1.1 · May 2026</p>
+  <span class="badge">INTERNAL — STAKEHOLDER REVIEW</span>
+</div>
+
+<div class="device-frame">
+
+<!-- SCREEN: Events List -->
+<div class="screen active" id="s-events">
+  <div class="topbar">
+    <div class="topbar-title">Events & Updates</div>
+    <button class="topbar-action" onclick="go('s-create-1')">+ Create event</button>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" id="tab-events" onclick="switchTab('events')"><i class="ti ti-calendar-event"></i>Events</div>
+    <div class="tab" id="tab-updates" onclick="switchTab('updates')"><i class="ti ti-speakerphone"></i>Updates</div>
+  </div>
+  <div class="scroll-content">
+    <div class="countdown-card" onclick="go('s-detail')">
+      <div class="cc-icon"><i class="ti ti-heart"></i></div>
+      <div class="cc-body">
+        <div class="cc-label">Up next</div>
+        <div class="cc-title">Adewale & Funmi's Wedding</div>
+        <div class="cc-date">Sat 14 Jun · Eko Hotel, Lagos</div>
+      </div>
+      <div class="cc-days"><div class="cc-num">20</div><div class="cc-unit">DAYS</div></div>
+    </div>
+    <div class="section-head">
+      <div class="section-title">Upcoming</div>
+      <div class="view-toggle">
+        <button class="vt-btn active" id="vt-list" onclick="setView('list')"><i class="ti ti-list"></i>List</button>
+        <button class="vt-btn" id="vt-cal" onclick="setView('cal')"><i class="ti ti-calendar"></i>Calendar</button>
+      </div>
+    </div>
+    <button class="create-btn" onclick="go('s-create-1')"><i class="ti ti-plus"></i> Create a new family event</button>
+    <div id="list-view">
+      <div class="event-card" onclick="go('s-detail')">
+        <div class="ec-stripe" style="background:var(--wedding)"></div>
+        <div class="ec-body">
+          <div class="ec-top">
+            <div><div class="ec-type" style="color:var(--wedding)">Wedding</div><div class="ec-title">Adewale & Funmi's Wedding</div></div>
+            <span class="ec-badge pill" style="background:var(--wedding-bg);color:var(--wedding)">20 days</span>
+          </div>
+          <div class="ec-meta"><span><i class="ti ti-calendar"></i>Sat 14 Jun 2026</span><span><i class="ti ti-map-pin"></i>Eko Hotel, Lagos</span></div>
+          <div class="ec-footer">
+            <div class="ec-rsvp-counts"><span class="rsvp-chip rsvp-going">14 going</span><span class="rsvp-chip rsvp-maybe">5 maybe</span></div>
+            <button class="rsvp-quick" onclick="event.stopPropagation();go('s-rsvp')">RSVP</button>
+          </div>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="ec-stripe" style="background:var(--naming)"></div>
+        <div class="ec-body">
+          <div class="ec-top">
+            <div><div class="ec-type" style="color:var(--naming)">Naming ceremony</div><div class="ec-title">Baby Chisom's Dedication</div></div>
+            <span class="ec-badge pill" style="background:var(--naming-bg);color:var(--naming)">35 days</span>
+          </div>
+          <div class="ec-meta"><span><i class="ti ti-calendar"></i>Sun 29 Jun 2026</span><span><i class="ti ti-map-pin"></i>Lagos Mainland</span></div>
+          <div class="ec-footer"><div class="ec-rsvp-counts"><span class="rsvp-chip rsvp-going">8 going</span></div><button class="rsvp-quick" onclick="event.stopPropagation()">RSVP</button></div>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="ec-stripe" style="background:var(--birthday)"></div>
+        <div class="ec-body">
+          <div class="ec-top">
+            <div><div class="ec-type" style="color:var(--birthday)">Birthday</div><div class="ec-title">Mama Bello's 70th Birthday</div></div>
+            <span class="ec-badge pill" style="background:var(--birthday-bg);color:var(--birthday)">48 days</span>
+          </div>
+          <div class="ec-meta"><span><i class="ti ti-calendar"></i>Sun 12 Jul 2026</span><span><i class="ti ti-map-pin"></i>Ibadan</span></div>
+          <div class="ec-footer"><div class="ec-rsvp-counts"><span class="rsvp-chip rsvp-going">22 going</span><span class="rsvp-chip rsvp-maybe">3 maybe</span></div><button class="rsvp-quick" onclick="event.stopPropagation()">RSVP</button></div>
+        </div>
+      </div>
+      <div class="past-label">Past events</div>
+      <div class="event-card" onclick="go('s-past-detail')" style="opacity:.85">
+        <div class="ec-stripe" style="background:var(--burial)"></div>
+        <div class="ec-body">
+          <div class="ec-top">
+            <div><div class="ec-type" style="color:var(--burial)">Burial</div><div class="ec-title">Pa Emmanuel Okafor — Burial</div></div>
+            <span class="ec-badge pill" style="background:var(--burial-bg);color:var(--burial)">Apr 2026</span>
+          </div>
+          <div class="ec-meta"><span><i class="ti ti-calendar"></i>Sat 18 Apr 2026</span><span><i class="ti ti-map-pin"></i>Awka, Anambra</span></div>
+          <div class="ec-footer"><div class="ec-rsvp-counts"><span class="rsvp-chip rsvp-going">34 attended</span></div><span style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px"><i class="ti ti-photo"></i>47 memories</span></div>
+        </div>
+      </div>
+      <div class="event-card" onclick="go('s-past-detail-2')" style="opacity:.85">
+        <div class="ec-stripe" style="background:var(--graduation)"></div>
+        <div class="ec-body">
+          <div class="ec-top">
+            <div><div class="ec-type" style="color:var(--graduation)">Graduation</div><div class="ec-title">Kemi Okonkwo — UNILAG Graduation</div></div>
+            <span class="ec-badge pill" style="background:var(--graduation-bg);color:var(--graduation)">Feb 2026</span>
+          </div>
+          <div class="ec-meta"><span><i class="ti ti-calendar"></i>Fri 20 Feb 2026</span><span><i class="ti ti-map-pin"></i>University of Lagos</span></div>
+          <div class="ec-footer"><div class="ec-rsvp-counts"><span class="rsvp-chip rsvp-going">12 attended</span></div><span style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px"><i class="ti ti-photo"></i>23 memories</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="cal-view" style="display:none">
+      <div class="cal-month">June 2026</div>
+      <div class="cal-grid">
+        <div class="cal-day-name">S</div><div class="cal-day-name">M</div><div class="cal-day-name">T</div><div class="cal-day-name">W</div><div class="cal-day-name">T</div><div class="cal-day-name">F</div><div class="cal-day-name">S</div>
+        <div class="cal-day" style="color:var(--muted)">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div>
+        <div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
+        <div class="cal-day" style="cursor:pointer" onclick="go('s-detail')">14<span class="cal-dot" style="background:var(--wedding)"></span></div>
+        <div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div>
+        <div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="today">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div>
+        <div class="cal-day">29<span class="cal-dot" style="background:var(--naming)"></span></div><div class="cal-day">30</div>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:var(--off);border-radius:8px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500">Events this month</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="go('s-detail')"><span style="width:8px;height:8px;border-radius:50%;background:var(--wedding);flex-shrink:0"></span><span style="font-size:13px;color:var(--slate)">14 Jun — Adewale & Funmi's Wedding</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--naming);flex-shrink:0"></span><span style="font-size:13px;color:var(--slate)">29 Jun — Baby Chisom's Dedication</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bottom">
+    <button class="nav-btn"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn"><i class="ti ti-users"></i>Family</button>
+    <button class="nav-btn active"><i class="ti ti-calendar-event"></i>Events</button>
+    <button class="nav-btn"><i class="ti ti-photo"></i>Memories</button>
+    <button class="nav-btn"><i class="ti ti-building-community"></i>Heritage</button>
+  </div>
+</div>
+
+<!-- SCREEN: Past Event — Burial -->
+<div class="screen" id="s-past-detail">
+  <div style="background:var(--burial);padding:24px 20px;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button onclick="go('s-events')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px"><i class="ti ti-arrow-left"></i>Back</button>
+      <span style="margin-left:auto;font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)">Past event</span>
+    </div>
+    <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.6);margin-bottom:6px">Burial / Funeral</div>
+    <div style="font-size:22px;font-weight:500;color:#fff;margin-bottom:8px">Pa Emmanuel Okafor — Burial</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:6px;margin-bottom:4px"><i class="ti ti-calendar"></i>Saturday, 18 April 2026</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:6px"><i class="ti ti-map-pin"></i>Awka, Anambra State</div>
+  </div>
+  <div class="scroll-content">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num" style="color:#15803D">34</div><div class="stat-lbl">Attended</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--muted)">6</div><div class="stat-lbl">Could not attend</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--green-dark)">47</div><div class="stat-lbl">Memories saved</div></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:6px">About this event</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Burial and funeral service for Pa Emmanuel Chukwuemeka Okafor, beloved father of Ngozi, Chidi, and Emeka Okafor. Wake keeping held on Friday 17th April. Burial service at St Peter's Anglican Church, Awka.</div>
+    </div>
+    <div class="album-section">
+      <div class="album-header"><div><div class="album-title">Memory Vault album</div><div class="album-sub">47 photos & videos preserved</div></div><button style="font-size:12px;color:var(--green-mid);background:transparent;border:none;cursor:pointer;font-weight:500" onclick="go('s-past-album')">View all</button></div>
+      <div class="album-grid">
+        <div class="album-thumb" style="background:#C8D8E4;font-size:24px">📸</div>
+        <div class="album-thumb" style="background:#D4D8DC;font-size:24px">🕊️</div>
+        <div class="album-thumb" style="background:#C4CDD6;font-size:24px">📹</div>
+      </div>
+    </div>
+    <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:10px">Attendees</div>
+    <div class="attendee-list">
+      <div class="attendee-row"><div class="avatar" style="background:var(--burial-bg);color:var(--burial)">NO</div><div class="attendee-name">Ngozi Okafor <span style="font-size:11px;color:var(--muted)">· daughter</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Attended</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--burial-bg);color:var(--burial)">CO</div><div class="attendee-name">Chidi Okafor <span style="font-size:11px;color:var(--muted)">· son</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Attended</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--off);color:var(--muted)">EO</div><div class="attendee-name">Emeka Okafor <span style="font-size:11px;color:var(--muted)">· son</span></div><span class="attendee-status" style="background:#FEE2E2;color:#991B1B">Could not attend</span></div>
+    </div>
+    <div style="background:var(--green-subtle);border-radius:10px;padding:14px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start">
+      <i class="ti ti-timeline" style="font-size:16px;color:var(--green-mid);flex-shrink:0;margin-top:2px"></i>
+      <div><div style="font-size:13px;font-weight:500;color:var(--green-dark)">Added to family timeline</div><div style="font-size:12px;color:var(--muted)">A burial entry has been added to Pa Emmanuel Okafor's profile in the family tree.</div></div>
+    </div>
+    <div class="action-btns">
+      <button class="btn-primary" onclick="go('s-past-album')"><i class="ti ti-photo"></i> View album</button>
+      <button class="btn-secondary" onclick="go('s-events')">Back to events</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Past Event — Graduation -->
+<div class="screen" id="s-past-detail-2">
+  <div style="background:var(--graduation);padding:24px 20px;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button onclick="go('s-events')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px"><i class="ti ti-arrow-left"></i>Back</button>
+      <span style="margin-left:auto;font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)">Past event</span>
+    </div>
+    <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.6);margin-bottom:6px">Graduation</div>
+    <div style="font-size:22px;font-weight:500;color:#fff;margin-bottom:8px">Kemi Okonkwo — UNILAG Graduation</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:6px;margin-bottom:4px"><i class="ti ti-calendar"></i>Friday, 20 February 2026</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:6px"><i class="ti ti-map-pin"></i>University of Lagos</div>
+  </div>
+  <div class="scroll-content">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num" style="color:#15803D">12</div><div class="stat-lbl">Attended</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--muted)">4</div><div class="stat-lbl">Could not attend</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--green-dark)">23</div><div class="stat-lbl">Memories saved</div></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:6px">About this event</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Graduation ceremony for Kemi Okonkwo, Bachelor of Science in Computer Science, University of Lagos. Class of 2026. Family dinner followed at Mama Titi's restaurant, Yaba.</div>
+    </div>
+    <div class="album-section">
+      <div class="album-header"><div><div class="album-title">Memory Vault album</div><div class="album-sub">23 photos & videos preserved</div></div><button style="font-size:12px;color:var(--green-mid);background:transparent;border:none;cursor:pointer;font-weight:500">View all</button></div>
+      <div class="album-grid">
+        <div class="album-thumb" style="background:#C8E6DE;font-size:24px">🎓</div>
+        <div class="album-thumb" style="background:#D4E8D8;font-size:24px">📸</div>
+        <div class="album-thumb" style="background:#E0F0E8;font-size:24px">🎊</div>
+      </div>
+    </div>
+    <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:10px">Attendees</div>
+    <div class="attendee-list">
+      <div class="attendee-row"><div class="avatar" style="background:var(--green-pale);color:var(--green-dark)">KO</div><div class="attendee-name">Kemi Okonkwo <span style="font-size:11px;color:var(--gold);font-weight:500">· graduate</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Attended</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--green-pale);color:var(--green-dark)">AO</div><div class="attendee-name">Adewale Okonkwo <span style="font-size:11px;color:var(--muted)">· brother</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Attended</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--off);color:var(--muted)">GO</div><div class="attendee-name">Grace Okonkwo <span style="font-size:11px;color:var(--muted)">· mother</span></div><span class="attendee-status" style="background:#FEE2E2;color:#991B1B">Could not attend</span></div>
+    </div>
+    <div class="action-btns">
+      <button class="btn-primary"><i class="ti ti-photo"></i> View album</button>
+      <button class="btn-secondary" onclick="go('s-events')">Back to events</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Past Album -->
+<div class="screen" id="s-past-album">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-past-detail')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">Memory album</div>
+    <button class="topbar-action">+ Upload</button>
+  </div>
+  <div class="scroll-content">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <div style="width:36px;height:36px;border-radius:8px;background:var(--burial-bg);display:flex;align-items:center;justify-content:center;font-size:18px">⚫</div>
+      <div><div style="font-size:15px;font-weight:500;color:var(--slate)">Pa Emmanuel Okafor — Burial</div><div style="font-size:12px;color:var(--muted)">Auto-created · 18 Apr 2026</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;margin-top:8px">47 files · shared with 34 family members</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+      <div style="aspect-ratio:1;border-radius:8px;background:#C8D8E4;display:flex;align-items:center;justify-content:center;font-size:32px">📸</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#D4D8DC;display:flex;align-items:center;justify-content:center;font-size:32px">🕊️</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#C4CDD6;display:flex;align-items:center;justify-content:center;font-size:32px">📹</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#BFC8D0;display:flex;align-items:center;justify-content:center;font-size:32px">📸</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#C8D8E4;display:flex;align-items:center;justify-content:center;font-size:32px">🎵</div>
+      <div style="aspect-ratio:1;border-radius:8px;border:1.5px dashed var(--green-light);background:var(--green-subtle);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--green-mid);font-size:22px">+</div>
+    </div>
+    <div style="background:var(--off);border-radius:10px;padding:14px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:500;color:var(--slate);margin-bottom:4px">This album is preserved forever</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">All photos and videos are saved permanently in your family's Memory Vault. Family members with access can still upload new memories at any time.</div>
+    </div>
+    <button class="btn-secondary" style="width:100%" onclick="go('s-past-detail')">Back to event</button>
+  </div>
+</div>
+
+<!-- SCREEN: Create Step 1 -->
+<div class="screen" id="s-create-1">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-events')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">Create event</div>
+  </div>
+  <div class="scroll-content">
+    <div class="step-indicator">
+      <div class="step-item active"><div class="step-dot active">1</div><div class="step-name">Event type</div></div>
+      <div class="step-item"><div class="step-dot">2</div><div class="step-name">Details</div></div>
+      <div class="step-item"><div class="step-dot">3</div><div class="step-name">Invites</div></div>
+      <div class="step-item"><div class="step-dot">4</div><div class="step-name">Done</div></div>
+    </div>
+    <div style="margin-bottom:16px"><div class="section-title" style="margin-bottom:4px">What kind of event is this?</div><div style="font-size:13px;color:var(--muted)">Each type has its own visual style and cultural context.</div></div>
+    <div class="type-grid">
+      <div class="type-card" id="tc-burial" onclick="selectType('burial')" style="border-color:var(--burial-bg)"><div class="type-icon">⚫</div><div class="type-name" style="color:var(--burial)">Burial / Funeral</div></div>
+      <div class="type-card selected" id="tc-wedding" onclick="selectType('wedding')" style="border-color:var(--wedding);background:var(--wedding-bg)"><div class="type-icon">💛</div><div class="type-name" style="color:var(--wedding)">Wedding</div></div>
+      <div class="type-card" id="tc-naming" onclick="selectType('naming')" style="border-color:var(--naming-bg)"><div class="type-icon">🔵</div><div class="type-name" style="color:var(--naming)">Naming ceremony</div></div>
+      <div class="type-card" id="tc-birthday" onclick="selectType('birthday')" style="border-color:var(--birthday-bg)"><div class="type-icon">🟠</div><div class="type-name" style="color:var(--birthday)">Birthday & Anniversary</div></div>
+      <div class="type-card" id="tc-religious" onclick="selectType('religious')" style="border-color:var(--religious-bg)"><div class="type-icon">🟣</div><div class="type-name" style="color:var(--religious)">Religious gathering</div></div>
+      <div class="type-card" id="tc-graduation" onclick="selectType('graduation')" style="border-color:var(--graduation-bg)"><div class="type-icon">🟢</div><div class="type-name" style="color:var(--graduation)">Graduation</div></div>
+    </div>
+    <button class="btn-primary" onclick="go('s-create-2')">Continue <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- SCREEN: Create Step 2 -->
+<div class="screen" id="s-create-2">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-create-1')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">Event details</div>
+  </div>
+  <div class="scroll-content">
+    <div class="step-indicator">
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Event type</div></div>
+      <div class="step-item active"><div class="step-dot active">2</div><div class="step-name">Details</div></div>
+      <div class="step-item"><div class="step-dot">3</div><div class="step-name">Invites</div></div>
+      <div class="step-item"><div class="step-dot">4</div><div class="step-name">Done</div></div>
+    </div>
+    <div class="form-group"><label class="form-label">Event title <span style="color:#E24B4A">*</span></label><input class="form-input" type="text" value="Adewale & Funmi's Wedding"></div>
+    <div class="form-row">
+      <div><label class="form-label">Date <span style="color:#E24B4A">*</span></label><input class="form-input" type="text" value="14 June 2026"></div>
+      <div><label class="form-label">Time</label><input class="form-input" type="text" value="12:00 PM"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Location</label><input class="form-input" type="text" value="Eko Hotel & Suites, Lagos"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="3" style="resize:none">Traditional and white wedding ceremony. Aso-ebi colours: wine and gold.</textarea></div>
+    <div class="form-group">
+      <label class="form-label">Tag family members</label>
+      <div class="form-hint">Tagged members are directly linked to this event on their profile.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:.5px solid var(--border);border-radius:8px">
+        <span class="pill" style="background:var(--green-pale);color:var(--green-dark)"><i class="ti ti-user"></i>Adewale Okonkwo</span>
+        <span class="pill" style="background:var(--green-pale);color:var(--green-dark)"><i class="ti ti-user"></i>Funmi Adeyemi</span>
+        <button style="background:transparent;border:.5px dashed var(--green-light);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--green-mid);cursor:pointer">+ Add member</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="go('s-create-3')">Continue <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- SCREEN: Create Step 3 -->
+<div class="screen" id="s-create-3">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-create-2')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">Invite settings</div>
+  </div>
+  <div class="scroll-content">
+    <div class="step-indicator">
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Event type</div></div>
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Details</div></div>
+      <div class="step-item active"><div class="step-dot active">3</div><div class="step-name">Invites</div></div>
+      <div class="step-item"><div class="step-dot">4</div><div class="step-name">Done</div></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Who can see this event?</label>
+      <div class="invite-option selected"><div class="invite-opt-icon" style="background:var(--green-pale)"><i class="ti ti-users" style="color:var(--green-mid)"></i></div><div class="invite-opt-body"><div class="invite-opt-title">All family members on the tree</div><div class="invite-opt-sub">Everyone connected to your family tree</div></div><div class="invite-check"><i class="ti ti-check"></i></div></div>
+      <div class="invite-option" onclick="this.classList.toggle('selected')"><div class="invite-opt-icon" style="background:var(--off)"><i class="ti ti-user-check" style="color:var(--muted)"></i></div><div class="invite-opt-body"><div class="invite-opt-title">Only tagged members</div><div class="invite-opt-sub">Only Adewale, Funmi and invited members</div></div><div class="invite-check"></div></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Invite people outside the app</label>
+      <div class="invite-option selected"><div class="invite-opt-icon" style="background:#DCFCE7"><i class="ti ti-brand-whatsapp" style="color:#15803D"></i></div><div class="invite-opt-body"><div class="invite-opt-title">WhatsApp</div><div class="invite-opt-sub">Pre-filled message with RSVP link</div></div><div class="invite-check"><i class="ti ti-check"></i></div></div>
+      <div class="invite-option selected"><div class="invite-opt-icon" style="background:#EFF6FF"><i class="ti ti-mail" style="color:#1D6FA4"></i></div><div class="invite-opt-body"><div class="invite-opt-title">Email</div><div class="invite-opt-sub">Formatted invite sent on your behalf</div></div><div class="invite-check"><i class="ti ti-check"></i></div></div>
+    </div>
+    <div style="background:var(--gold-light);border-radius:8px;padding:12px;margin-bottom:18px;display:flex;gap:8px;align-items:flex-start">
+      <i class="ti ti-sparkles" style="color:var(--gold);font-size:16px;flex-shrink:0;margin-top:2px"></i>
+      <div><div style="font-size:12px;font-weight:500;color:#92400E;margin-bottom:2px">Memory Vault album</div><div style="font-size:12px;color:#92400E;opacity:.8">A shared album is created automatically — family can upload photos before, during, and after.</div></div>
+    </div>
+    <button class="btn-primary" onclick="go('s-create-done')">Create event <i class="ti ti-check"></i></button>
+  </div>
+</div>
+
+<!-- SCREEN: Create Done -->
+<div class="screen" id="s-create-done">
+  <div class="topbar"><div class="topbar-title">Event created</div></div>
+  <div class="scroll-content">
+    <div class="step-indicator">
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Event type</div></div>
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Details</div></div>
+      <div class="step-item done"><div class="step-dot done"><i class="ti ti-check"></i></div><div class="step-name">Invites</div></div>
+      <div class="step-item done active"><div class="step-dot done" style="background:var(--gold);border-color:var(--gold)"><i class="ti ti-check"></i></div><div class="step-name" style="color:var(--gold)">Done</div></div>
+    </div>
+    <div class="confirm-banner"><div class="cb-icon">🎉</div><h3>Event created!</h3><p>14 family members have been notified</p></div>
+    <div style="background:var(--off);border-radius:10px;padding:14px;margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div style="width:36px;height:36px;border-radius:8px;background:var(--wedding-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💛</div><div><div style="font-size:12px;color:var(--wedding);font-weight:500;text-transform:uppercase;letter-spacing:.05em">Wedding</div><div style="font-size:15px;font-weight:500;color:var(--slate)">Adewale & Funmi's Wedding</div></div></div>
+      <div style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:4px"><i class="ti ti-calendar"></i>Saturday, 14 June 2026 · 12:00 PM</div>
+      <div style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px"><i class="ti ti-map-pin"></i>Eko Hotel & Suites, Lagos</div>
+    </div>
+    <div class="share-box">
+      <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:6px">RSVP link for external guests</div>
+      <span class="share-link">molebi.app/rsvp/wedding-adewale-funmi-2026</span>
+      <div class="share-btns">
+        <button class="share-btn" onclick="go('s-rsvp')"><i class="ti ti-brand-whatsapp" style="color:#15803D"></i>WhatsApp</button>
+        <button class="share-btn"><i class="ti ti-mail" style="color:#1D6FA4"></i>Email</button>
+        <button class="share-btn"><i class="ti ti-copy"></i>Copy link</button>
+      </div>
+    </div>
+    <div style="background:var(--green-subtle);border-radius:10px;padding:14px;margin-bottom:16px;display:flex;gap:10px;align-items:center">
+      <i class="ti ti-photo" style="font-size:20px;color:var(--green-mid);flex-shrink:0"></i>
+      <div><div style="font-size:13px;font-weight:500;color:var(--green-dark)">Memory album created</div><div style="font-size:12px;color:var(--muted)">Family members can start uploading photos and videos now.</div></div>
+    </div>
+    <div class="action-btns">
+      <button class="btn-primary" onclick="go('s-detail')">View event</button>
+      <button class="btn-secondary" onclick="go('s-events')">Back to events</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Event Detail -->
+<div class="screen" id="s-detail">
+  <div style="background:var(--wedding);padding:24px 20px;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button onclick="go('s-events')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px"><i class="ti ti-arrow-left"></i>Back</button>
+      <button style="margin-left:auto;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px"><i class="ti ti-edit"></i> Edit</button>
+    </div>
+    <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.75);margin-bottom:6px">Wedding</div>
+    <div style="font-size:22px;font-weight:500;color:#fff;margin-bottom:8px">Adewale & Funmi's Wedding</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px;margin-bottom:4px"><i class="ti ti-calendar"></i>Saturday, 14 June 2026 · 12:00 PM</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px"><i class="ti ti-map-pin"></i>Eko Hotel & Suites, Lagos</div>
+  </div>
+  <div class="scroll-content">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num" style="color:#15803D">14</div><div class="stat-lbl">Going</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#854D0E">5</div><div class="stat-lbl">Maybe</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--muted)">8</div><div class="stat-lbl">No response</div></div>
+    </div>
+    <div class="action-btns">
+      <button class="btn-primary" onclick="go('s-rsvp')"><i class="ti ti-check"></i> RSVP now</button>
+      <button class="btn-secondary"><i class="ti ti-share"></i> Share invite</button>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:6px">About this event</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Traditional and white wedding ceremony for Adewale Okonkwo and Funmi Adeyemi. Aso-ebi colours: wine and gold. Dress code strictly enforced for traditional ceremony.</div>
+    </div>
+    <div style="font-size:14px;font-weight:500;color:var(--slate);margin-bottom:10px">Attendees</div>
+    <div class="attendee-list">
+      <div class="attendee-row"><div class="avatar" style="background:var(--green-pale);color:var(--green-dark)">AO</div><div class="attendee-name">Adewale Okonkwo <span style="font-size:11px;color:var(--gold);font-weight:500">· groom</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Going</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:#FFF8E8;color:var(--wedding)">FA</div><div class="attendee-name">Funmi Adeyemi <span style="font-size:11px;color:var(--gold);font-weight:500">· bride</span></div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Going</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:#EFF6FF;color:#1D6FA4">CO</div><div class="attendee-name">Chidinma Okonkwo</div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Going</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--off);color:var(--muted)">BA</div><div class="attendee-name">Bola Adeyemi</div><span class="attendee-status" style="background:#FEF9C3;color:#854D0E">Maybe</span></div>
+      <div class="attendee-row"><div class="avatar" style="background:var(--off);color:var(--muted)">G</div><div class="attendee-name" style="color:var(--muted)">Guest (unnamed) · via WhatsApp link</div><span class="attendee-status" style="background:#DCFCE7;color:#15803D">Going</span></div>
+    </div>
+    <div class="album-section">
+      <div class="album-header"><div><div class="album-title">Memory Vault album</div><div class="album-sub">Auto-created · 3 photos uploaded</div></div><button style="font-size:12px;color:var(--green-mid);background:transparent;border:none;cursor:pointer;font-weight:500" onclick="go('s-album')">View all</button></div>
+      <div class="album-grid">
+        <div class="album-thumb" style="background:#C8E6DE;font-size:24px">📸</div>
+        <div class="album-thumb" style="background:#D4E6C3;font-size:24px">🎊</div>
+        <div class="album-add album-thumb" onclick="go('s-album')"><i class="ti ti-plus"></i></div>
+      </div>
+    </div>
+    <div style="padding:14px;background:var(--off);border-radius:10px;margin-bottom:20px">
+      <div style="font-size:12px;font-weight:500;color:var(--slate);margin-bottom:6px">RSVP link for external guests</div>
+      <div class="share-btns">
+        <button class="share-btn" onclick="go('s-rsvp')"><i class="ti ti-brand-whatsapp" style="color:#15803D"></i>WhatsApp</button>
+        <button class="share-btn"><i class="ti ti-mail" style="color:#1D6FA4"></i>Email</button>
+        <button class="share-btn"><i class="ti ti-copy"></i>Copy link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: RSVP -->
+<div class="screen" id="s-rsvp">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-detail')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">RSVP</div>
+  </div>
+  <div class="scroll-content">
+    <div class="rsvp-page">
+      <div class="rsvp-event-icon" style="background:var(--wedding-bg)">💛</div>
+      <div class="rsvp-event-name">Adewale & Funmi's Wedding</div>
+      <div class="rsvp-event-meta"><i class="ti ti-calendar"></i> Sat 14 Jun 2026 · Eko Hotel, Lagos</div>
+      <div id="rsvp-form">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Will you be attending?</div>
+        <div class="rsvp-btns">
+          <button class="rsvp-btn" id="rb-going" onclick="selectRsvp('going')"><i class="ti ti-check"></i>Going</button>
+          <button class="rsvp-btn" id="rb-maybe" onclick="selectRsvp('maybe')"><i class="ti ti-question-mark"></i>Maybe</button>
+          <button class="rsvp-btn" id="rb-no" onclick="selectRsvp('no')"><i class="ti ti-x"></i>Not going</button>
+        </div>
+        <input class="rsvp-name-field" type="text" placeholder="Your name (optional)">
+        <button class="rsvp-submit" onclick="showRsvpDone()">Submit RSVP</button>
+        <div class="rsvp-branding">Powered by <strong>Molebi</strong> · Family connections that last</div>
+      </div>
+      <div id="rsvp-done" style="display:none">
+        <div class="rsvp-success"><div style="font-size:28px;margin-bottom:8px">✓</div><div style="font-size:16px;font-weight:500;color:var(--green-dark);margin-bottom:4px">You're going!</div><div style="font-size:13px;color:var(--muted)">See you at Adewale & Funmi's Wedding on 14 June.</div></div>
+        <div style="background:var(--off);border-radius:10px;padding:16px;margin-bottom:16px;text-align:left">
+          <div style="font-size:13px;font-weight:500;color:var(--slate);margin-bottom:4px">Stay connected with your family</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Join Molebi to access the event album, see who else is coming, and preserve your family's memories.</div>
+          <button class="btn-primary" style="width:100%;font-size:13px;padding:10px">Create a Molebi account</button>
+        </div>
+        <button class="btn-outline" onclick="go('s-detail')">Back to event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Album -->
+<div class="screen" id="s-album">
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('s-detail')"><i class="ti ti-arrow-left"></i>Back</button>
+    <div class="topbar-title">Memory album</div>
+    <button class="topbar-action">+ Upload</button>
+  </div>
+  <div class="scroll-content">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <div style="width:36px;height:36px;border-radius:8px;background:var(--wedding-bg);display:flex;align-items:center;justify-content:center;font-size:18px">💛</div>
+      <div><div style="font-size:15px;font-weight:500;color:var(--slate)">Adewale & Funmi's Wedding</div><div style="font-size:12px;color:var(--muted)">Auto-created · 14 Jun 2026</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;margin-top:8px">3 files · shared with 14 family members</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+      <div style="aspect-ratio:1;border-radius:8px;background:#C8E6DE;display:flex;align-items:center;justify-content:center;font-size:32px">📸</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#D4E6C3;display:flex;align-items:center;justify-content:center;font-size:32px">🎊</div>
+      <div style="aspect-ratio:1;border-radius:8px;background:#E8F5F0;display:flex;align-items:center;justify-content:center;font-size:32px">🎤</div>
+      <div style="aspect-ratio:1;border-radius:8px;border:1.5px dashed var(--green-light);background:var(--green-subtle);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--green-mid);font-size:22px">+</div>
+    </div>
+    <div style="background:var(--off);border-radius:10px;padding:14px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:500;color:var(--slate);margin-bottom:4px">This album is preserved forever</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">All photos and videos uploaded here are saved permanently to your family's Memory Vault and linked to this event.</div>
+    </div>
+    <div class="action-btns">
+      <button class="btn-secondary" onclick="go('s-detail')">Back to event</button>
+      <button class="btn-primary">Upload photos</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="screen-nav" id="screen-dots"></div>
+
+<script>
+const screens=['s-events','s-past-detail','s-past-detail-2','s-past-album','s-create-1','s-create-2','s-create-3','s-create-done','s-detail','s-rsvp','s-album'];
+const labels=['Events list','Past: Burial','Past: Graduation','Past album','Create: type','Create: details','Create: invites','Created!','Event detail','RSVP','Memory album'];
+
+function buildDots(){
+  const nav=document.getElementById('screen-dots');
+  nav.innerHTML='<span style="margin-right:6px;color:#94A3B8">Screens:</span>';
+  screens.forEach((id,i)=>{
+    const s=document.createElement('span');
+    s.title=labels[i];
+    s.onclick=()=>go(id);
+    if(id==='s-events')s.classList.add('active');
+    nav.appendChild(s);
+  });
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById(id);
+  if(t){t.classList.add('active');t.scrollTop=0;window.scrollTo(0,0)}
+  document.querySelectorAll('.screen-nav span[title]').forEach((s,i)=>{
+    s.classList.toggle('active',screens[i]===id);
+  });
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function setView(v){
+  document.getElementById('vt-list').classList.toggle('active',v==='list');
+  document.getElementById('vt-cal').classList.toggle('active',v==='cal');
+  document.getElementById('list-view').style.display=v==='list'?'block':'none';
+  document.getElementById('cal-view').style.display=v==='cal'?'block':'none';
+}
+
+const typeColors={burial:{border:'var(--burial)',bg:'var(--burial-bg)'},wedding:{border:'var(--wedding)',bg:'var(--wedding-bg)'},naming:{border:'var(--naming)',bg:'var(--naming-bg)'},birthday:{border:'var(--birthday)',bg:'var(--birthday-bg)'},religious:{border:'var(--religious)',bg:'var(--religious-bg)'},graduation:{border:'var(--graduation)',bg:'var(--graduation-bg)'}};
+
+function selectType(t){
+  Object.keys(typeColors).forEach(k=>{const el=document.getElementById('tc-'+k);if(el){el.classList.remove('selected');el.style.background='';el.style.borderColor=typeColors[k].bg}});
+  const sel=document.getElementById('tc-'+t);
+  if(sel){sel.classList.add('selected');sel.style.background=typeColors[t].bg;sel.style.borderColor=typeColors[t].border}
+}
+
+function selectRsvp(v){['going','maybe','no'].forEach(r=>{document.getElementById('rb-'+r).classList.toggle('selected',r===v)})}
+function showRsvpDone(){document.getElementById('rsvp-form').style.display='none';document.getElementById('rsvp-done').style.display='block'}
+
+buildDots();
+</script>
+</body>
+</html>
